@@ -1,7 +1,8 @@
 import os
-import psycopg
+import psycopg 
+from configuracion import DATABASE_URL
 
-with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+with psycopg.connect(DATABASE_URL) as conn:
     filas = conn.execute("""
         SELECT mes, promedio_ars_por_usd, variacion_pct
         FROM dolar_mayorista_mensual

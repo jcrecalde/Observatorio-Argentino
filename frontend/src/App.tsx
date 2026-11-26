@@ -14,7 +14,15 @@ import {
 type IndicadorMensual = {
   mes: string
   variacion_dolar_pct: number | null
-  inflacion_pct: number | null
+  inflacion_pct: number | null 
+  mes_en_curso: boolean
+} 
+
+
+type EstadoFuente = {
+  fuente: string
+  datos_hasta: string | null
+  ultima_carga_exitosa: string | null
 }
 
 const rangoInicial = { desde: '2026-09', hasta: '2026-10' }
@@ -66,7 +74,9 @@ export default function App() {
   const [datos, setDatos] = useState<IndicadorMensual[] | null>(null)
   const [error, setError] = useState(false)
   const [rango, setRango] = useState(rangoInicial)
-  const [aviso, setAviso] = useState<{ mensaje: string } | null>(null)
+  const [aviso, setAviso] = useState<{ mensaje: string } | null>(null) 
+  const [fuentes, setFuentes] = useState<EstadoFuente[] | null>(null)
+  const [errorEstado, setErrorEstado] = useState(false)
 
   useEffect(() => {
     if (!aviso) return
@@ -80,7 +90,7 @@ export default function App() {
     const parametros = new URLSearchParams({
       desde: `${rango.desde}-01`,
       hasta: `${rango.hasta}-01`,
-    })
+    }) 
 
     fetch(`/indicadores/mensual?${parametros}`, { signal: controlador.signal })
       .then((respuesta) => {
@@ -101,7 +111,27 @@ export default function App() {
       })
 
     return () => controlador.abort()
-  }, [rango])
+  }, [rango]) 
+
+
+
+   useEffect(() => {
+      const controlador = new AbortController()
+
+      fetch('/indicadores/estado', { signal: controlador.signal })
+        .then((respuesta) => {
+          if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`)
+          return respuesta.json()
+        })
+        .then((resultado: EstadoFuente[]) => {
+          if (!controlador.signal.aborted) setFuentes(resultado)
+        })
+        .catch(() => {
+          if (!controlador.signal.aborted) setErrorEstado(true)
+        })
+
+      return () => controlador.abort()
+    }, [])
 
   return (
     <main style={{ width: 'min(800px, calc(100vw - 32px))', margin: '40px auto' }}>
@@ -145,7 +175,22 @@ export default function App() {
       </div>
 
       {error && <p role="alert">No se pudieron cargar los indicadores.</p>}
-      {!error && datos === null && <p>Cargando indicadores…</p>}
+      {!error && datos === null && <p>Cargando indicadores…</p>} 
+
+
+      {datos?.some((fila) => fila.mes_en_curso) && (
+        <p>
+          El período incluye un mes en curso. El promedio del dólar mayorista
+          y su variación pueden cambiar con nuevas cotizaciones.
+        </p>
+      )}
+
+      {datos?.some((fila) => fila.inflacion_pct === null) && (
+        <p>
+          Hay meses sin IPC disponible en nuestra base.
+          La ausencia de una barra de inflación indica que falta ese dato.
+        </p>
+      )}
 
       {datos && datos.length > 0 && (
         <ResponsiveContainer width="100%" height={320}>
@@ -169,7 +214,49 @@ export default function App() {
             <Bar dataKey="inflacion_pct" name="Inflación" fill="#c2410c" />
           </BarChart>
         </ResponsiveContainer>
-      )}
+      )} 
+
+      <section aria-label="Cobertura de los datos">
+        <h2>Cobertura de los datos</h2>
+
+        {errorEstado && (
+          <p role="alert">No se pudo consultar el estado de las fuentes.</p>
+        )}
+
+        {!errorEstado && fuentes === null && <p>Consultando fuentes…</p>}
+
+        {fuentes?.map((fuente) => (
+          <div key={fuente.fuente}>
+            <h3>
+              {fuente.fuente === 'bcra' ? 'Dólar mayorista · BCRA' : 'IPC nacional · INDEC'}
+            </h3>
+
+            <p>
+              Datos hasta{' '}
+              {fuente.datos_hasta
+                ? fuente.fuente === 'indec'
+                  ? formatearMes(fuente.datos_hasta, mesLargo)
+                  : new Intl.DateTimeFormat('es-AR', {
+                      timeZone: 'UTC',
+                    }).format(new Date(`${fuente.datos_hasta}T00:00:00Z`))
+                : 'Sin datos'}
+            </p>
+
+            <p>
+              Última carga exitosa{' '}
+              {fuente.ultima_carga_exitosa
+                ? new Intl.DateTimeFormat('es-AR', {
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                    timeZone: 'America/Argentina/Buenos_Aires',
+                  }).format(new Date(fuente.ultima_carga_exitosa))
+                : 'Sin cargas exitosas'}
+            </p>
+          </div>
+        ))}
+      </section> 
+
+      
 
       <footer>
         <p>

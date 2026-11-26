@@ -3,7 +3,8 @@ from datetime import date
 
 import psycopg
 from fastapi import FastAPI, HTTPException
-from psycopg.rows import dict_row
+from psycopg.rows import dict_row 
+from configuracion import DATABASE_URL
 
 app = FastAPI(title="Observatorio Económico Argentino")
 
@@ -16,7 +17,7 @@ def consultar_dolar(desde: date, hasta: date):
             detail="La fecha desde debe ser anterior o igual a hasta.",
         )
 
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
         return conn.execute(
             """
             SELECT mes, cotizaciones, promedio_ars_por_usd, variacion_pct
@@ -37,13 +38,17 @@ def consultar_indicadores(desde: date, hasta: date):
             detail="La fecha desde debe ser anterior o igual a hasta.",
         )
 
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
         return conn.execute(
             """
             SELECT
                 dolar.mes,
                 dolar.variacion_pct AS variacion_dolar_pct,
-                ipc.inflacion_pct
+                ipc.inflacion_pct,
+                dolar.mes = date_trunc(
+                    'month',
+                    CURRENT_TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires'
+                )::date AS mes_en_curso
             FROM dolar_mayorista_mensual AS dolar
             LEFT JOIN ipc_nacional AS ipc
                 ON dolar.mes = ipc.mes
@@ -51,4 +56,49 @@ def consultar_indicadores(desde: date, hasta: date):
             ORDER BY dolar.mes
             """,
             (desde.replace(day=1), hasta.replace(day=1)),
+        ).fetchall() 
+
+
+
+@app.get("/indicadores/estado")
+def consultar_estado():
+    with psycopg.connect(
+        DATABASE_URL,
+        row_factory=dict_row,
+    ) as conn:
+        filas = conn.execute(
+            """
+            WITH cobertura AS (
+                SELECT
+                    'bcra' AS fuente,
+                    MAX(fecha) AS datos_hasta
+                FROM public.observaciones_bcra
+                WHERE serie_id = 5
+
+                UNION ALL
+
+                SELECT
+                    'indec' AS fuente,
+                    MAX(mes) AS datos_hasta
+                FROM public.ipc_nacional
+            ),
+            ultimas_cargas AS (
+                SELECT
+                    fuente,
+                    MAX(finalizada_en) AS ultima_carga_exitosa
+                FROM public.ingestion_runs
+                WHERE estado = 'exitosa'
+                GROUP BY fuente
+            )
+            SELECT
+                cobertura.fuente,
+                cobertura.datos_hasta,
+                ultimas_cargas.ultima_carga_exitosa
+            FROM cobertura
+            LEFT JOIN ultimas_cargas
+                ON cobertura.fuente = ultimas_cargas.fuente
+            ORDER BY cobertura.fuente
+            """
         ).fetchall()
+
+    return filas
