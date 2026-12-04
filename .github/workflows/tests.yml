@@ -1,0 +1,49 @@
+name: Pruebas del Observatorio
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:ci_test_password@localhost:5432/observatorio_prueba
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: observatorio_prueba
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d observatorio_prueba"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Descargar el codigo del repositorio
+        uses: actions/checkout@v6
+
+      - name: Preparar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Crear tablas y vista
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/001_init.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/002_ingestion_runs.sql
+
+      - name: Ejecutar pruebas
+        run: python -m pytest tests -v
