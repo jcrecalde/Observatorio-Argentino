@@ -46,4 +46,32 @@ jobs:
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/002_ingestion_runs.sql
 
       - name: Ejecutar pruebas
-        run: python -m pytest tests -v
+        run: python -m pytest tests -v 
+
+
+
+  frontend:
+    name: Compilar frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Descargar el codigo del repositorio
+        uses: actions/checkout@v6
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar TypeScript y compilar
+        run: npm run build
