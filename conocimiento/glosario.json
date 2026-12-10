@@ -28,5 +28,35 @@
       "seccion": "5. ¿Cómo se calcula una variación de precios? Ejemplo 1",
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf"
     }
+  }, 
+  {
+    "clave": "dolar_mayorista",
+    "nombre": "Dólar mayorista",
+    "definicion": "Tipo de cambio de referencia del segmento mayorista publicado por el BCRA bajo la Comunicación A 3500. Expresa una cantidad de pesos argentinos por cada dólar estadounidense. El observatorio utiliza los valores diarios de esta serie para calcular sus indicadores mensuales.",
+    "unidad": "pesos argentinos por dólar estadounidense (ARS/USD)",
+    "formula": null,
+    "ejemplo": "Un valor de 1500 ARS/USD significa 1500 pesos argentinos por cada dólar estadounidense en esta referencia. Es un valor de ejemplo.",
+    "fuente": {
+      "organismo": "BCRA",
+      "documento": "Tipo de Cambio de Referencia Comunicación A 3500 y Tipo de Cambio Nominal Promedio Mensual (TCNPM)",
+      "version": "Serie histórica publicada por el BCRA",
+      "seccion": "Tipo de cambio de referencia del segmento mayorista",
+      "url": "https://www.bcra.gob.ar/tipo-cambio-referencia-comunicacion-a-3500-tcnpm/"
+    }
+  },
+  {
+    "clave": "variacion_mensual_dolar",
+    "nombre": "Variación mensual del dólar mayorista",
+    "definicion": "Cambio porcentual entre el promedio del dólar mayorista de un mes y el del mes inmediatamente anterior. El observatorio calcula cada promedio como la media aritmética de los valores diarios disponibles en su base. Si falta el mes anterior, la variación queda sin dato. Durante el mes en curso, el resultado puede cambiar con nuevas cotizaciones.",
+    "unidad": "porcentaje",
+    "formula": "((Promedio del mes actual / Promedio del mes anterior) - 1) * 100",
+    "ejemplo": "Si el promedio del mes anterior es 1000 ARS/USD y el actual es 1100 ARS/USD, la variación mensual es del 10 %. Son valores de ejemplo.",
+    "fuente": {
+      "organismo": "Observatorio Económico Argentino",
+      "documento": "Cálculo mensual del observatorio sobre datos del BCRA",
+      "version": "Implementación en sql/001_init.sql",
+      "seccion": "Vista public.dolar_mayorista_mensual: promedio mensual y variación respecto del mes anterior",
+      "url": "https://github.com/jcrecalde/Observatorio-Argentino/blob/master/sql/001_init.sql"
+    }
   }
 ]
