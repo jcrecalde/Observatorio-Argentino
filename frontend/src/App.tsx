@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties } from 'react' 
 import {
   Bar,
   BarChart,
@@ -9,7 +9,9 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from 'recharts'
+} from 'recharts' 
+
+import Glosario from './glosario'
 
 type IndicadorMensual = {
   mes: string
@@ -256,9 +258,11 @@ export default function App() {
         ))}
       </section> 
 
-      
+      <Glosario />
+
 
       <footer>
+
         <p>
           Cada barra muestra la variación respecto del mes anterior.
           Para el dólar mayorista se compara el promedio mensual.

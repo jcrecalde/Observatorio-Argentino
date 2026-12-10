@@ -2,9 +2,10 @@ import os
 from datetime import date
 
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from psycopg.rows import dict_row 
-from configuracion import DATABASE_URL
+from configuracion import DATABASE_URL 
+from glosario import buscar_glosario
 
 app = FastAPI(title="Observatorio Económico Argentino")
 
@@ -101,4 +102,9 @@ def consultar_estado():
             """
         ).fetchall()
 
-    return filas
+    return filas 
+
+
+@app.get("/indicadores/glosario")
+def consultar_glosario(q: str = Query(default="", max_length=100)):
+    return buscar_glosario(q)

@@ -1,0 +1,32 @@
+[
+  {
+    "clave": "ipc_nacional",
+    "nombre": "IPC nacional",
+    "definicion": "Indicador que mide la evolución de los precios de un conjunto de bienes y servicios representativos del consumo de los hogares del país.",
+    "unidad": "índice",
+    "formula": null,
+    "ejemplo": "Si el índice pasa de 100 a 120, el aumento respecto de ese punto inicial es del 20 %. Son valores de ejemplo.",
+    "fuente": {
+      "organismo": "INDEC",
+      "documento": "¿Cómo usar un índice de precios? Preguntas frecuentes",
+      "version": "Actualización de octubre de 2025",
+      "seccion": "1. ¿Qué es un índice de precios? y 2. ¿Cómo se estructura un número índice de precios?",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf"
+    }
+  },
+  {
+    "clave": "inflacion_mensual",
+    "nombre": "Inflación mensual",
+    "definicion": "Variación porcentual del IPC de un mes respecto del mes inmediatamente anterior.",
+    "unidad": "porcentaje",
+    "formula": "((IPC del mes actual / IPC del mes anterior) - 1) * 100",
+    "ejemplo": "Si el IPC del mes anterior es 100 y el actual es 102, la inflación mensual es del 2 %. Son valores de ejemplo.",
+    "fuente": {
+      "organismo": "INDEC",
+      "documento": "¿Cómo usar un índice de precios? Preguntas frecuentes",
+      "version": "Actualización de octubre de 2025",
+      "seccion": "5. ¿Cómo se calcula una variación de precios? Ejemplo 1",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf"
+    }
+  }
+]
