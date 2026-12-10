@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react' 
 
 type Concepto = {
   clave: string
@@ -18,14 +18,17 @@ type Concepto = {
 
 export default function Glosario() {
   const [conceptos, setConceptos] = useState<Concepto[] | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState(false) 
+  const [consulta, setConsulta] = useState({ q: '' })
 
   useEffect(() => {
-    const controlador = new AbortController()
+      const controlador = new AbortController()
+      const parametros = new URLSearchParams({ q: consulta.q })
 
-    fetch('/indicadores/glosario', {
-      signal: controlador.signal,
-    })
+      fetch(`/indicadores/glosario?${parametros}`, {
+        signal: controlador.signal,
+      })
+
       .then((respuesta) => {
         if (!respuesta.ok) {
           throw new Error(`HTTP ${respuesta.status}`)
@@ -45,16 +48,49 @@ export default function Glosario() {
       })
 
     return () => controlador.abort()
-  }, [])
+  }, [consulta])
 
   return (
     <section
       aria-labelledby="titulo-glosario"
       style={{ marginTop: 32, textAlign: 'left' }}
-    >
-      <h2 id="titulo-glosario">Guía de indicadores</h2>
-      <p>Definiciones, ejemplos y fuentes para entender los datos.</p>
+    > 
+    <h2 id="titulo-glosario">Guía de indicadores</h2>
+    <p>Definiciones, ejemplos y fuentes para entender los datos.</p>
 
+      <form
+        onSubmit={(evento) => {
+          evento.preventDefault()
+
+          const campos = new FormData(evento.currentTarget)
+          const texto = String(campos.get('q') ?? '').trim()
+
+          setConceptos(null)
+          setError(false)
+          setConsulta({ q: texto })
+        }}
+        onReset={() => {
+          setConceptos(null)
+          setError(false)
+          setConsulta({ q: '' })
+        }}
+      >
+        <label htmlFor="busqueda-glosario">
+          Buscar concepto{' '}
+        </label>
+
+        <input
+          id="busqueda-glosario"
+          name="q"
+          type="search"
+          maxLength={100}
+          placeholder="Por ejemplo: inflación"
+        />{' '}
+
+        <button type="submit">Buscar</button>{' '}
+        <button type="reset">Ver todos</button>
+      </form>
+  
       {error && (
         <p role="alert">No se pudo cargar la guía de indicadores.</p>
       )}
@@ -64,8 +100,12 @@ export default function Glosario() {
       )}
 
       {conceptos?.length === 0 && (
-        <p>Todavía no hay conceptos disponibles.</p>
-      )}
+        <p role="status">
+          {consulta.q
+            ? 'No se encontraron conceptos para esa búsqueda.'
+            : 'Todavía no hay conceptos disponibles.'}
+        </p>
+      )} 
 
       {conceptos?.map((concepto) => (
         <details
