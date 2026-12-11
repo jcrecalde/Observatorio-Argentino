@@ -1,0 +1,142 @@
+{
+  "tipo": "demostracion_guardada",
+  "revision": "aprobada",
+  "generado_en": "2026-12-11T05:56:36.659542+00:00",
+  "proveedor": "Google Gemini",
+  "modelo": "gemini-3.5-flash-lite",
+  "version_instrucciones": "1.0",
+  "pregunta": "Compará la variación del dólar mayorista con la inflación en octubre y noviembre de 2026. Explicá qué comparaciones permiten los datos disponibles y mencioná las fuentes pertinentes.",
+  "tipo_respuesta": "parcial",
+  "respuesta": "En octubre de 2026, la variación del promedio del dólar mayorista fue del 0,74 % y la inflación mensual alcanzó el 2,20 %. La diferencia entre ambos indicadores fue de 1,46 puntos porcentuales. En cuanto a noviembre de 2026, la variación mensual del dólar mayorista fue del 2,75 %, pero la inflación mensual no está disponible en nuestra base, por lo que la comparación queda pendiente para ese mes. Recordá que la diferencia disponible se calcula como inflación menos variación mensual del dólar y no representa por sí sola una rentabilidad. Además, la variación del dólar compara promedios mensuales y no cotizaciones de cierre.",
+  "fuentes": [
+    {
+      "organismo": "INDEC",
+      "documento": "¿Cómo usar un índice de precios? Preguntas frecuentes",
+      "version": "Actualización de octubre de 2025",
+      "seccion": "1. ¿Qué es un índice de precios? y 2. ¿Cómo se estructura un número índice de precios?",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf",
+      "clave": "ipc_nacional",
+      "concepto": "IPC nacional"
+    },
+    {
+      "organismo": "INDEC",
+      "documento": "¿Cómo usar un índice de precios? Preguntas frecuentes",
+      "version": "Actualización de octubre de 2025",
+      "seccion": "5. ¿Cómo se calcula una variación de precios? Ejemplo 1",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf",
+      "clave": "inflacion_mensual",
+      "concepto": "Inflación mensual"
+    },
+    {
+      "organismo": "BCRA",
+      "documento": "Tipo de Cambio de Referencia Comunicación A 3500 y Tipo de Cambio Nominal Promedio Mensual (TCNPM)",
+      "version": "Serie histórica publicada por el BCRA",
+      "seccion": "Tipo de cambio de referencia del segmento mayorista",
+      "url": "https://www.bcra.gob.ar/tipo-cambio-referencia-comunicacion-a-3500-tcnpm/",
+      "clave": "dolar_mayorista",
+      "concepto": "Dólar mayorista"
+    },
+    {
+      "organismo": "Observatorio Económico Argentino",
+      "documento": "Cálculo mensual del observatorio sobre datos del BCRA",
+      "version": "Implementación en sql/001_init.sql",
+      "seccion": "Vista public.dolar_mayorista_mensual: promedio mensual y variación respecto del mes anterior",
+      "url": "https://github.com/jcrecalde/Observatorio-Argentino/blob/master/sql/001_init.sql",
+      "clave": "variacion_mensual_dolar",
+      "concepto": "Variación mensual del dólar mayorista"
+    }
+  ],
+  "contexto": {
+    "periodo": {
+      "desde": "2026-10-01",
+      "hasta": "2026-11-01"
+    },
+    "resumenes": [
+      {
+        "mes": "2026-10-01",
+        "variacion_dolar_pct": 0.74,
+        "inflacion_pct": 2.2,
+        "mes_en_curso": false,
+        "diferencia_inflacion_menos_dolar_pp": 1.46,
+        "texto": "Resumen de 10/2026. La variación del promedio del dólar mayorista fue del 0,74 %. La inflación mensual fue del 2,20 %. La diferencia entre la inflación y la variación del dólar fue de 1,46 puntos porcentuales."
+      },
+      {
+        "mes": "2026-11-01",
+        "variacion_dolar_pct": 2.75,
+        "inflacion_pct": null,
+        "mes_en_curso": false,
+        "diferencia_inflacion_menos_dolar_pp": null,
+        "texto": "Resumen de 11/2026. La variación del promedio del dólar mayorista fue del 2,75 %. No hay inflación mensual disponible en la base."
+      }
+    ],
+    "conceptos": [
+      {
+        "clave": "ipc_nacional",
+        "nombre": "IPC nacional",
+        "definicion": "Indicador que mide la evolución de los precios de un conjunto de bienes y servicios representativos del consumo de los hogares del país.",
+        "unidad": "índice",
+        "formula": null,
+        "ejemplo": "Si el índice pasa de 100 a 120, el aumento respecto de ese punto inicial es del 20 %. Son valores de ejemplo.",
+        "fuente": {
+          "organismo": "INDEC",
+          "documento": "¿Cómo usar un índice de precios? Preguntas frecuentes",
+          "version": "Actualización de octubre de 2025",
+          "seccion": "1. ¿Qué es un índice de precios? y 2. ¿Cómo se estructura un número índice de precios?",
+          "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf"
+        }
+      },
+      {
+        "clave": "inflacion_mensual",
+        "nombre": "Inflación mensual",
+        "definicion": "Variación porcentual del IPC de un mes respecto del mes inmediatamente anterior.",
+        "unidad": "porcentaje",
+        "formula": "((IPC del mes actual / IPC del mes anterior) - 1) * 100",
+        "ejemplo": "Si el IPC del mes anterior es 100 y el actual es 102, la inflación mensual es del 2 %. Son valores de ejemplo.",
+        "fuente": {
+          "organismo": "INDEC",
+          "documento": "¿Cómo usar un índice de precios? Preguntas frecuentes",
+          "version": "Actualización de octubre de 2025",
+          "seccion": "5. ¿Cómo se calcula una variación de precios? Ejemplo 1",
+          "url": "https://www.indec.gob.ar/ftp/cuadros/economia/como_usar_indice_precios_2022.pdf"
+        }
+      },
+      {
+        "clave": "dolar_mayorista",
+        "nombre": "Dólar mayorista",
+        "definicion": "Tipo de cambio de referencia del segmento mayorista publicado por el BCRA bajo la Comunicación A 3500. Expresa una cantidad de pesos argentinos por cada dólar estadounidense. El observatorio utiliza los valores diarios de esta serie para calcular sus indicadores mensuales.",
+        "unidad": "pesos argentinos por dólar estadounidense (ARS/USD)",
+        "formula": null,
+        "ejemplo": "Un valor de 1500 ARS/USD significa 1500 pesos argentinos por cada dólar estadounidense en esta referencia. Es un valor de ejemplo.",
+        "fuente": {
+          "organismo": "BCRA",
+          "documento": "Tipo de Cambio de Referencia Comunicación A 3500 y Tipo de Cambio Nominal Promedio Mensual (TCNPM)",
+          "version": "Serie histórica publicada por el BCRA",
+          "seccion": "Tipo de cambio de referencia del segmento mayorista",
+          "url": "https://www.bcra.gob.ar/tipo-cambio-referencia-comunicacion-a-3500-tcnpm/"
+        }
+      },
+      {
+        "clave": "variacion_mensual_dolar",
+        "nombre": "Variación mensual del dólar mayorista",
+        "definicion": "Cambio porcentual entre el promedio del dólar mayorista de un mes y el del mes inmediatamente anterior. El observatorio calcula cada promedio como la media aritmética de los valores diarios disponibles en su base. Si falta el mes anterior, la variación queda sin dato. Durante el mes en curso, el resultado puede cambiar con nuevas cotizaciones.",
+        "unidad": "porcentaje",
+        "formula": "((Promedio del mes actual / Promedio del mes anterior) - 1) * 100",
+        "ejemplo": "Si el promedio del mes anterior es 1000 ARS/USD y el actual es 1100 ARS/USD, la variación mensual es del 10 %. Son valores de ejemplo.",
+        "fuente": {
+          "organismo": "Observatorio Económico Argentino",
+          "documento": "Cálculo mensual del observatorio sobre datos del BCRA",
+          "version": "Implementación en sql/001_init.sql",
+          "seccion": "Vista public.dolar_mayorista_mensual: promedio mensual y variación respecto del mes anterior",
+          "url": "https://github.com/jcrecalde/Observatorio-Argentino/blob/master/sql/001_init.sql"
+        }
+      }
+    ],
+    "cobertura": {
+      "meses_con_datos_bcra": 2,
+      "meses_sin_datos_bcra": []
+    },
+    "advertencias": [
+      "Hay meses consultados sin IPC disponible en la base. Un dato faltante no debe interpretarse como cero."
+    ]
+  }
+}

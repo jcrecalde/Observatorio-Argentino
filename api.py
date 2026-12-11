@@ -7,7 +7,8 @@ from psycopg.rows import dict_row
 from configuracion import DATABASE_URL 
 from glosario import buscar_glosario, leer_glosario
 from resumen_indicadores import construir_resumen_mensual 
-from contexto_asistente import construir_contexto
+from contexto_asistente import construir_contexto 
+from demos_ia import leer_demos_aprobadas
 
 app = FastAPI(title="Observatorio Económico Argentino")
 
@@ -150,4 +151,9 @@ def consultar_contexto(desde: date, hasta: date):
         hasta=hasta,
         filas=filas,
         conceptos=conceptos,
-    )
+    ) 
+
+
+@app.get("/indicadores/demo-ia")
+def consultar_demo_ia():
+    return leer_demos_aprobadas()

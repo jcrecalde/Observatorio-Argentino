@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react' 
+import DemoIA from './demo_ia' 
+
 import {
   Bar,
   BarChart,
@@ -272,6 +274,8 @@ export default function App() {
           </div>
         ))}
       </section> 
+
+      <DemoIA />
 
       <Glosario />
 
