@@ -5,8 +5,9 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Query
 from psycopg.rows import dict_row 
 from configuracion import DATABASE_URL 
-from glosario import buscar_glosario 
-from resumen_indicadores import construir_resumen_mensual
+from glosario import buscar_glosario, leer_glosario
+from resumen_indicadores import construir_resumen_mensual 
+from contexto_asistente import construir_contexto
 
 app = FastAPI(title="Observatorio Económico Argentino")
 
@@ -122,4 +123,31 @@ def consultar_resumen(desde: date, hasta: date):
     return [
         construir_resumen_mensual(fila)
         for fila in filas
-    ]
+    ] 
+
+
+
+@app.get("/indicadores/contexto")
+def consultar_contexto(desde: date, hasta: date):
+    cantidad_meses = (
+        (hasta.year - desde.year) * 12
+        + hasta.month
+        - desde.month
+        + 1
+    )
+
+    if cantidad_meses > 12:
+        raise HTTPException(
+            status_code=422,
+            detail="El contexto admite hasta 12 meses por consulta.",
+        )
+
+    filas = obtener_indicadores(desde, hasta)
+    conceptos = leer_glosario()
+
+    return construir_contexto(
+        desde=desde,
+        hasta=hasta,
+        filas=filas,
+        conceptos=conceptos,
+    )
