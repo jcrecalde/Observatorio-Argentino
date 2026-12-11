@@ -5,7 +5,8 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Query
 from psycopg.rows import dict_row 
 from configuracion import DATABASE_URL 
-from glosario import buscar_glosario
+from glosario import buscar_glosario 
+from resumen_indicadores import construir_resumen_mensual
 
 app = FastAPI(title="Observatorio Económico Argentino")
 
@@ -31,8 +32,7 @@ def consultar_dolar(desde: date, hasta: date):
 
 
 
-@app.get("/indicadores/mensual")
-def consultar_indicadores(desde: date, hasta: date):
+def obtener_indicadores(desde: date, hasta: date):
     if desde > hasta:
         raise HTTPException(
             status_code=422,
@@ -108,3 +108,18 @@ def consultar_estado():
 @app.get("/indicadores/glosario")
 def consultar_glosario(q: str = Query(default="", max_length=100)):
     return buscar_glosario(q)
+
+
+@app.get("/indicadores/mensual")
+def consultar_indicadores(desde: date, hasta: date):
+    return obtener_indicadores(desde, hasta)
+
+
+@app.get("/indicadores/resumen")
+def consultar_resumen(desde: date, hasta: date):
+    filas = obtener_indicadores(desde, hasta)
+
+    return [
+        construir_resumen_mensual(fila)
+        for fila in filas
+    ]

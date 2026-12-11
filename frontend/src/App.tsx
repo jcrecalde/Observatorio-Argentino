@@ -16,9 +16,11 @@ import Glosario from './glosario'
 type IndicadorMensual = {
   mes: string
   variacion_dolar_pct: number | null
-  inflacion_pct: number | null 
+  inflacion_pct: number | null
   mes_en_curso: boolean
-} 
+  diferencia_inflacion_menos_dolar_pp: number | null
+  texto: string
+}
 
 
 type EstadoFuente = {
@@ -94,7 +96,7 @@ export default function App() {
       hasta: `${rango.hasta}-01`,
     }) 
 
-    fetch(`/indicadores/mensual?${parametros}`, { signal: controlador.signal })
+    fetch(`/indicadores/resumen?${parametros}`, { signal: controlador.signal })
       .then((respuesta) => {
         if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`)
         return respuesta.json()
@@ -216,7 +218,20 @@ export default function App() {
             <Bar dataKey="inflacion_pct" name="Inflación" fill="#c2410c" />
           </BarChart>
         </ResponsiveContainer>
-      )} 
+      )}   
+      
+      {datos && datos.length > 0 && (
+        <section
+          aria-labelledby="titulo-resumen"
+          style={{ marginTop: 24, textAlign: 'left' }}
+        >
+          <h2 id="titulo-resumen">Resumen por mes</h2>
+
+          {datos.map((fila) => (
+            <p key={fila.mes}>{fila.texto}</p>
+          ))}
+        </section>
+      )}
 
       <section aria-label="Cobertura de los datos">
         <h2>Cobertura de los datos</h2>
